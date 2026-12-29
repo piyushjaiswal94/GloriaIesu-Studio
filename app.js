@@ -1,0 +1,55 @@
+"use strict";
+const version="0.1.0-beta.1";
+const apps=[
+  {name:"TaskLoom",category:"Automation",description:"Turn everyday prompts into reviewable workflows and reminders.",platforms:["Android","macOS · Apple silicon","Windows · x64"]},
+  {name:"ForgeDesk",category:"Developer tools",description:"Inspect a workspace, review local AI code proposals and run project checks.",platforms:["Android","macOS · Apple silicon","Windows · x64"]},
+  {name:"LocalModelDesk",category:"Local AI",description:"Chat with models on your own Ollama host from a lightweight mobile companion.",platforms:["Android"]}
+];
+const suffix={"Android":"android.apk","macOS · Apple silicon":"macos-arm64.zip","Windows · x64":"windows-x64.zip"};
+const local=["localhost","127.0.0.1"].includes(location.hostname);
+const $=id=>document.getElementById(id);
+function option(value){return new Option(value,value);}
+function download(app,platform){
+  if(local)return "/preview-downloads/"+app.name+"/"+suffix[platform];
+  return "https://github.com/piyushjaiswal94/GloriaIesu-"+app.name+"/releases/download/v"+version+"/"+app.name+"-"+version+"-"+suffix[platform];
+}
+function feedbackFor(app,platform){
+  $("feedbackApp").value=app.name; updatePlatforms(platform);
+  $("feedbackVersion").value=version;
+  $("feedback").scrollIntoView({behavior:"smooth"});
+}
+for(const app of apps){
+  const card=document.createElement("article");card.className="card";
+  const top=document.createElement("div");top.className="cardTop";
+  const img=document.createElement("img");img.className="appIcon";img.src="assets/"+app.name+".svg";img.alt="";
+  const title=document.createElement("div"), h=document.createElement("h3"), cat=document.createElement("span");
+  h.textContent=app.name;cat.className="category";cat.textContent=app.category+" · Beta";
+  title.append(h,cat);top.append(img,title);
+  const description=document.createElement("p");description.textContent=app.description;
+  const label=document.createElement("label");label.textContent="Platform";
+  const select=document.createElement("select");select.setAttribute("aria-label",app.name+" platform");
+  app.platforms.forEach(p=>select.add(option(p)));label.append(select);
+  const link=document.createElement("a");link.className="btn primary";link.style.marginTop="12px";link.textContent="Download beta";
+  const change=()=>{link.href=download(app,select.value);};select.onchange=change;change();
+  const feedback=document.createElement("a");feedback.className="textLink";feedback.href="#feedback";feedback.textContent="Give build feedback";
+  feedback.onclick=e=>{e.preventDefault();feedbackFor(app,select.value);};
+  card.append(top,description,label,link,feedback);$("cards").append(card);
+}
+apps.forEach(a=>$("feedbackApp").add(option(a.name)));
+function updatePlatforms(preferred){
+  const app=apps.find(a=>a.name===$("feedbackApp").value)||apps[0];
+  $("feedbackPlatform").replaceChildren(...app.platforms.map(option));
+  if(preferred&&app.platforms.includes(preferred))$("feedbackPlatform").value=preferred;
+}
+$("feedbackApp").onchange=()=>updatePlatforms();updatePlatforms();
+$("feedbackForm").onsubmit=e=>{
+  e.preventDefault();
+  const app=$("feedbackApp").value,platform=$("feedbackPlatform").value,v=$("feedbackVersion").value.trim(),detail=$("feedbackText").value.trim();
+  if(!v||!detail)return;
+  const title="["+platform+" "+v+"] Feedback";
+  const body="App: "+app+"\nPlatform: "+platform+"\nVersion: "+v+"\n\n"+detail;
+  const url="https://github.com/piyushjaiswal94/GloriaIesu-"+app+"/issues/new?"+new URLSearchParams({title,body});
+  const link=$("feedbackStatus");link.replaceChildren();
+  const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Open prepared GitHub issue";
+  link.append("Your issue is ready. ",a);
+};

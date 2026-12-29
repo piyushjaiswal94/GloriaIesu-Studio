@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f5ee">
+<title>Gloria Iesu Studio · Beta Hub</title>
+<meta name="description" content="Explore free tools from Gloria Iesu Studio, choose a beta build and share feedback.">
+<link rel="icon" href="assets/studio.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="nav wrap">
+<a class="identity" href="#home"><img src="assets/studio.svg" alt=""><span><strong>Gloria Iesu Studio</strong><small>Beta Hub</small></span></a>
+<nav aria-label="Main navigation"><a href="#apps">Apps</a><a href="#feedback">Feedback</a><a href="#about">Our mission</a></nav>
+</div></header>
+<main id="home">
+<section class="hero"><div class="wrap heroGrid">
+<div class="heroCopy"><div class="eyebrow"><span class="dot"></span> GLORIA IESU STUDIO</div>
+<h1>Useful tools.<br><em>Freely shared.</em></h1>
+<p>Explore our free software, try a beta build and help shape what comes next.</p>
+<div class="heroActions"><a class="btn primary" href="#apps">Explore apps</a><a class="btn secondary" href="#feedback">Share feedback</a></div>
+<div class="verse">“Freely you have received; freely give.” <span>Matthew 10:8</span></div>
+</div>
+<div class="sealArt" aria-label="Gloria Iesu Studio ivory cross emblem"><div class="orbit orbit1"></div><div class="orbit orbit2"></div><img src="assets/studio.svg" alt="Gold cross inside an ivory seal"></div>
+</div></section>
+<section class="catalog wrap" id="apps"><div class="sectionHead"><div><div class="eyebrow">THE COLLECTION</div><h2>Explore the beta apps</h2></div><span class="pill">Free downloads</span></div>
+<p class="lead">Choose an app and platform to see its available build.</p>
+<div class="cards" id="cards"></div>
+</section>
+<section class="feedback" id="feedback"><div class="wrap feedbackGrid">
+<div><div class="eyebrow">COMMUNITY FEEDBACK</div><h2>Help improve a build</h2><p>Tell us what happened. Include the app, platform and version so we can reproduce the issue and run regression checks.</p><p class="muted">Feedback opens a public GitHub issue. A GitHub account is required to submit. Please leave out passwords and private files.</p></div>
+<form id="feedbackForm"><label>App<select id="feedbackApp"></select></label>
+<div class="formRow"><label>Platform<select id="feedbackPlatform"></select></label><label>Version<input id="feedbackVersion" value="0.1.0-beta.1" required maxlength="40"></label></div>
+<label>What happened?<textarea id="feedbackText" rows="4" required maxlength="3000" placeholder="Steps to reproduce, expected behavior and what you saw"></textarea></label>
+<button class="btn primary" type="submit">Prepare GitHub issue</button><p id="feedbackStatus" role="status" class="muted"></p>
+</form></div></section>
+<section class="wrap mission" id="about"><div class="eyebrow">OUR STUDIO</div><h2>Gloria Iesu Studio</h2>
+<p class="missionLead">Build useful, free technology inspired by the love of Jesus Christ.</p>
+<div class="principles"><div><h3>Motto</h3><p><i>Soli Deo Gloria</i> — Glory to God alone.</p></div><div><h3>Tagline</h3><p><b>Built with faith. Shared with love.</b></p></div><div><h3>Our mission</h3><p><i>Freely you have received, freely give.</i><br>— Matthew 10:8</p></div></div>
+<ul><li>No ads</li><li>No subscriptions</li><li>No payments</li><li>Open-source principles</li><li>Respect for upstream creators</li><li>Technology built to serve people</li></ul>
+<div class="support"><div><h3>Voluntary support</h3><p>If our work helps you, you may choose to support the studio when a donation option is available. Every app and download remains free.</p></div><span class="pill">No donation link yet</span></div>
+</section>
+</main>
+<footer><div class="wrap footerInner"><span>Gloria Iesu Studio</span><span>In GOD we trust</span></div></footer>
+<script src="app.js"></script>
+</body></html>
