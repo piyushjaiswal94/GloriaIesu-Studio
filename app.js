@@ -53,3 +53,39 @@ $("feedbackForm").onsubmit=e=>{
   const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Open prepared GitHub issue";
   link.append("Your issue is ready. ",a);
 };
+
+// Cloudflare Pages mirrors large desktop archives in static parts.
+if (location.hostname.endsWith(".pages.dev")) {
+  for (const link of document.querySelectorAll(".card .btn")) {
+    const card=link.closest(".card");
+    const app=card.querySelector("h3").textContent;
+    const select=card.querySelector("select");
+    const update=()=>{link.href="/mirror/"+app+"/";};
+    select.addEventListener("change",update);update();
+    link.addEventListener("click",async e=>{
+      e.preventDefault();
+      const platform=select.value;
+      const label=link.textContent;
+      link.setAttribute("aria-disabled","true");
+      try {
+        const response=await fetch("/mirror-manifest.json");
+        if(!response.ok) throw Error("Mirror unavailable");
+        const entry=(await response.json())[app+"/"+suffix[platform]];
+        if(!entry) throw Error("Build unavailable");
+        const chunks=[];
+        for(let i=0;i<entry.parts.length;i++){
+          link.textContent="Downloading "+(i+1)+"/"+entry.parts.length;
+          const r=await fetch(entry.parts[i]);if(!r.ok)throw Error("Download failed");
+          chunks.push(await r.arrayBuffer());
+        }
+        const blob=new Blob(chunks,{type:"application/octet-stream"});
+        const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await blob.arrayBuffer())),
+          x=>x.toString(16).padStart(2,"0")).join("");
+        if(hash!==entry.sha256)throw Error("Checksum mismatch");
+        const url=URL.createObjectURL(blob),a=document.createElement("a");
+        a.href=url;a.download=entry.filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      } catch(err){alert(err.message+"; please try again.");}
+      finally{link.textContent=label;link.removeAttribute("aria-disabled");}
+    });
+  }
+}
