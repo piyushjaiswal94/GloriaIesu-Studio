@@ -138,14 +138,17 @@ async function play(url,title,detail="") {
     if(attempt!==playbackAttempt) return;
   }
   const isHls=/\.m3u8(?:$|[?#])/i.test(streamUrl);
-  if(isHls && video.canPlayType("application/vnd.apple.mpegurl")) video.src=streamUrl;
-  else if(isHls && window.Hls && Hls.isSupported()) {
+  if(isHls && window.Hls && Hls.isSupported()) {
     player=new Hls({enableWorker:true,backBufferLength:30,maxBufferLength:30});
-    player.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal){failed(); if(player){player.destroy();player=null;}}});
+    player.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal && attempt===playbackAttempt){
+      status("playStatus","Provider stream failed ("+data.details+"). Check availability or try another channel.",true);
+      if(player){player.destroy();player=null;}
+    }});
     player.loadSource(streamUrl); player.attachMedia(video);
     player.on(Hls.Events.MANIFEST_PARSED,()=>startVideo(attempt));
     return;
-  } else video.src=streamUrl;
+  } else if(!isHls || video.canPlayType("application/vnd.apple.mpegurl")) video.src=streamUrl;
+  else { status("playStatus","This browser does not support HLS playback.",true); return; }
   startVideo(attempt);
 }
 video.addEventListener("playing",()=>{$("manualPlay").hidden=true;status("playStatus","");});
