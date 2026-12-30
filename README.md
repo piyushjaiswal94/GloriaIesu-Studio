@@ -13,15 +13,3 @@ The public site is served by GitHub Pages. Download links use versioned GitHub R
 ## Optional studio support
 
 [PayPal support](https://paypal.me/piyushjaiswal) · [India · UPI QR](https://piyushjaiswal94.github.io/GloriaIesu-Studio/#support)
-
-## LiveTV Web
-
-The static app lives in `livetv/` and works without installation. Its service
-worker caches only the app shell. Playlists and videos are requested directly
-from their providers. Browser CORS, codec support and regional availability
-apply. Stremio catalog search and HTTP streams are supported when the add-on
-allows browser access. Torrent-only streams and DRM are not supported.
-
-Serve the site over HTTPS for installation and offline shell support. For local
-testing run `python3 -m http.server 8766` from this directory and open
-`http://localhost:8766/livetv/`. hls.js is bundled under its included license.
