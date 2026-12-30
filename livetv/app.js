@@ -120,7 +120,11 @@ async function play(url,title,detail="") {
   const attempt=playbackAttempt;
   let streamUrl=valid;
   const parsed=new URL(valid);
-  if(parsed.hostname==="jmp2.uk" && /^\/stvp-[A-Za-z0-9]+$/.test(parsed.pathname)) {
+  const shortLink=parsed.hostname==="jmp2.uk" &&
+    /^\/(?:stvp-[A-Za-z0-9]+|(?:plu|rok)-[a-f0-9]{24,64}\.m3u8)$/.test(parsed.pathname);
+  const plexLink=parsed.hostname==="epg.provider.plex.tv" &&
+    /^\/library\/parts\/[A-Za-z0-9-]+\/?$/.test(parsed.pathname);
+  if(shortLink || plexLink) {
     try {
       const response=await fetch("/api/resolve?url="+encodeURIComponent(valid),{cache:"no-store"});
       if(!response.ok) throw Error("Resolver unavailable");
@@ -128,7 +132,7 @@ async function play(url,title,detail="") {
       streamUrl=safeUrl(data.url);
       if(!streamUrl || !streamUrl.startsWith("https://")) throw Error("Invalid stream");
     } catch {
-      if(attempt===playbackAttempt) status("playStatus","Could not resolve the provider link. Please try again.",true);
+      if(attempt===playbackAttempt) status("playStatus","The provider link could not be resolved. It may be unavailable or restricted. Try another channel.",true);
       return;
     }
     if(attempt!==playbackAttempt) return;

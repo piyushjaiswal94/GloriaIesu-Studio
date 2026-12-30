@@ -1,11 +1,14 @@
-// Resolve Samsung's public playlist short links without proxying media.
+// Resolve known provider redirects without proxying media.
 export async function onRequestGet({request}) {
   const input = new URL(request.url).searchParams.get("url") || "";
   let url;
   try { url = new URL(input); } catch { return Response.json({error:"Invalid URL"},{status:400}); }
-  if (url.protocol !== "https:" || url.hostname !== "jmp2.uk" ||
-      url.port || url.username || url.password || url.search || url.hash ||
-      !/^\/stvp-[A-Za-z0-9]+$/.test(url.pathname)) {
+  const shortLink = url.hostname === "jmp2.uk" && !url.search &&
+    /^\/(?:stvp-[A-Za-z0-9]+|(?:plu|rok)-[a-f0-9]{24,64}\.m3u8)$/.test(url.pathname);
+  const plexLink = url.hostname === "epg.provider.plex.tv" &&
+    /^\/library\/parts\/[A-Za-z0-9-]+\/?$/.test(url.pathname);
+  if (url.protocol !== "https:" || url.port || url.username || url.password ||
+      url.hash || (!shortLink && !plexLink)) {
     return Response.json({error:"Unsupported link"},{status:400});
   }
   try {
