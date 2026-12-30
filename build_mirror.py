@@ -9,6 +9,7 @@ for name in ('index.html','style.css','app.js','assets','livetv'):
     src=root/name
     if src.is_dir(): shutil.copytree(src,out/name)
     else: shutil.copy2(src,out/name)
+(out/'_routes.json').write_text(json.dumps({'version':1,'include':['/api/*'],'exclude':[]}))
 manifest={}
 version='0.1.0-beta.1'
 for app in ('TaskLoom','ForgeDesk','LocalModelDesk'):

@@ -10,7 +10,7 @@ const providers = {
 const base = "https://raw.githubusercontent.com/piyushjaiswal94/app-m3u-generator/main/playlists/";
 const regionNames = new Intl.DisplayNames([navigator.language || "en"], {type:"region"});
 const video = $("video");
-let channels = [], player = null, loadController = null, selected = null, installPrompt = null, visibleLimit = 150;
+let channels = [], player = null, loadController = null, selected = null, installPrompt = null, visibleLimit = 150, playbackAttempt = 0;
 const option = (text,value) => new Option(text,value);
 const safeUrl = (value, relative) => {
   try { const u = new URL(value, relative); return ["https:","http:"].includes(u.protocol) ? u.href : null; }
@@ -90,28 +90,61 @@ function refresh() {
   loadPlaylist(base+source+"_"+region+".m3u",providers[source].name+" · "+$("region").selectedOptions[0].text);
 }
 function resetPlayer() {
+  playbackAttempt++;
+  $("manualPlay").hidden=true;
   if(player) {player.destroy(); player=null;}
   video.pause(); video.removeAttribute("src"); video.load();
 }
-function play(url,title,detail="") {
+async function startVideo(attempt) {
+  if(attempt!==playbackAttempt) return;
+  try { await video.play(); }
+  catch(error) {
+    if(attempt!==playbackAttempt) return;
+    if(error.name==="NotAllowedError") {
+      $("manualPlay").hidden=false;
+      status("playStatus","Your browser requires a tap to start playback.");
+    } else if(error.name!=="AbortError") {
+      $("manualPlay").hidden=false;
+      status("playStatus","Playback could not start. Tap to retry or choose another channel.",true);
+    }
+  }
+}
+$("manualPlay").onclick=()=>startVideo(playbackAttempt);
+async function play(url,title,detail="") {
   const valid=safeUrl(url);
   if(!valid) {status("playStatus","This stream URL is not supported.",true);return;}
   resetPlayer(); $("empty").hidden=true; video.hidden=false; $("stop").hidden=false;
   $("nowTitle").textContent=title; $("nowMeta").textContent=detail;
   status("playStatus","Loading stream…");
   const failed=()=>status("playStatus","Playback failed. The provider may restrict access, require cross-origin permission, or use an unsupported format.",true);
-  const isHls=/\.m3u8(?:$|[?#])/i.test(valid);
-  if(isHls && video.canPlayType("application/vnd.apple.mpegurl")) video.src=valid;
+  const attempt=playbackAttempt;
+  let streamUrl=valid;
+  const parsed=new URL(valid);
+  if(parsed.hostname==="jmp2.uk" && /^\/stvp-[A-Za-z0-9]+$/.test(parsed.pathname)) {
+    try {
+      const response=await fetch("/api/resolve?url="+encodeURIComponent(valid),{cache:"no-store"});
+      if(!response.ok) throw Error("Resolver unavailable");
+      const data=await response.json();
+      streamUrl=safeUrl(data.url);
+      if(!streamUrl || !streamUrl.startsWith("https://")) throw Error("Invalid stream");
+    } catch {
+      if(attempt===playbackAttempt) status("playStatus","Could not resolve the provider link. Please try again.",true);
+      return;
+    }
+    if(attempt!==playbackAttempt) return;
+  }
+  const isHls=/\.m3u8(?:$|[?#])/i.test(streamUrl);
+  if(isHls && video.canPlayType("application/vnd.apple.mpegurl")) video.src=streamUrl;
   else if(isHls && window.Hls && Hls.isSupported()) {
     player=new Hls({enableWorker:true,backBufferLength:30,maxBufferLength:30});
     player.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal){failed(); if(player){player.destroy();player=null;}}});
-    player.loadSource(valid); player.attachMedia(video);
-    player.on(Hls.Events.MANIFEST_PARSED,()=>video.play().catch(()=>status("playStatus","Press play to start.")));
+    player.loadSource(streamUrl); player.attachMedia(video);
+    player.on(Hls.Events.MANIFEST_PARSED,()=>startVideo(attempt));
     return;
-  } else video.src=valid;
-  video.play().catch(()=>status("playStatus","Press play to start, or try another stream."));
+  } else video.src=streamUrl;
+  startVideo(attempt);
 }
-video.addEventListener("playing",()=>status("playStatus",""));
+video.addEventListener("playing",()=>{$("manualPlay").hidden=true;status("playStatus","");});
 video.addEventListener("error",()=>{if(!video.hidden) status("playStatus","Playback failed. Check provider access and browser codec support.",true);});
 $("stop").onclick=()=>{
   resetPlayer(); video.hidden=true; $("empty").hidden=false; $("stop").hidden=true;
