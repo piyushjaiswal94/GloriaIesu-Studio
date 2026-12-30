@@ -9,3 +9,7 @@ Before public hosting, publish the corresponding release assets and verify links
 ## Hosting
 
 The public site is served by GitHub Pages. Download links use versioned GitHub Releases. The local preview server is for development only. Feedback opens a prefilled GitHub issue and requires a GitHub account.
+
+## Optional studio support
+
+[PayPal support](https://paypal.me/piyushjaiswal) · [India · UPI QR](https://piyushjaiswal94.github.io/GloriaIesu-Studio/#support)
