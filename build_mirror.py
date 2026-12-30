@@ -12,7 +12,7 @@ for name in ('index.html','style.css','app.js','assets'):
 manifest={}
 version='0.1.0-beta.1'
 for app in ('TaskLoom','ForgeDesk','LocalModelDesk'):
-    folder=Path.home()/'Desktop'/app/'artifacts/public-beta'
+    folder=Path(__file__).resolve().parents[2]/app/'artifacts/public-beta'
     for suffix in ('android.apk','macos-arm64.zip','windows-x64.zip'):
         source=folder/f'{app}-{version}-{suffix}'
         if not source.is_file(): continue

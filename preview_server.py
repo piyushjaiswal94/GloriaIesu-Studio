@@ -3,7 +3,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 import os
 ROOT=Path(__file__).resolve().parent
-DESKTOP=Path.home()/'Desktop'
+DESKTOP=ROOT.parents[1]
 os.chdir(ROOT)
 class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
