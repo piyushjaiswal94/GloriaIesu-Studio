@@ -1,2 +1,4 @@
 
 cloudflare-dist/
+
+.wrangler/
