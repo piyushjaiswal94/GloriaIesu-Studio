@@ -32,7 +32,9 @@ for(const app of apps){
   const select=document.createElement("select");select.setAttribute("aria-label",app.name+" platform");
   app.platforms.forEach(p=>select.add(option(p)));label.append(select);
   const link=document.createElement("a");link.className=app.pending?"textLink":"btn primary";link.style.marginTop="12px";if(app.direct)link.dataset.direct="true";link.textContent=app.pending?"Release details":"Download beta";
-  const change=()=>{link.href=app.pending?"#gatelink-details":download(app,select.value);};select.onchange=change;change();
+  const releaseIndex=!app.direct&&!local&&location.hostname.endsWith(".github.io");
+  if(releaseIndex){link.textContent="View releases";link.className="textLink";link.removeAttribute("data-direct");}
+  const change=()=>{link.href=releaseIndex?"https://github.com/piyushjaiswal94/GloriaIesu-"+app.name+"/releases":app.pending?"#gatelink-details":download(app,select.value);};select.onchange=change;change();
   const feedback=document.createElement("a");feedback.className="textLink";feedback.href="#feedback";feedback.textContent="Give build feedback";
   feedback.onclick=e=>{e.preventDefault();feedbackFor(app,select.value);};
   card.append(top,description,label,link,feedback);$("cards").append(card);
