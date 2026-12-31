@@ -1,7 +1,7 @@
 "use strict";
 const version="0.1.0-beta.1";
 const apps=[
-  {name:"GateLink",category:"VPN client",description:"A free Android VPN Gate client for phones and TV. Public downloads are pending release signing and security checks.",platforms:["Android","Android TV / Google TV"],version:"2026-12-30",pending:true},
+  {name:"GateLink",category:"VPN client",description:"A free Android VPN Gate client for phones and TV. ARM64 beta builds are available.",platforms:["Android","Android TV / Google TV"],version:"1.0.0-beta.1",direct:true},
   {name:"TaskLoom",category:"Automation",description:"Turn everyday prompts into reviewable workflows and reminders.",platforms:["Android","macOS · Apple silicon","Windows · x64"]},
   {name:"ForgeDesk",category:"Developer tools",description:"Inspect a workspace, review local AI code proposals and run project checks.",platforms:["Android","macOS · Apple silicon","Windows · x64"]},
   {name:"LocalModelDesk",category:"Local AI",description:"Chat with models on your own Ollama host from a lightweight mobile companion.",platforms:["Android"]}
@@ -11,6 +11,7 @@ const local=["localhost","127.0.0.1"].includes(location.hostname);
 const $=id=>document.getElementById(id);
 function option(value){return new Option(value,value);}
 function download(app,platform){
+  if(app.direct){const flavor=platform==="Android"?"mobile":"tv";return "https://github.com/piyushjaiswal94/GloriaIesu-Studio/releases/download/gatelink-v1.0.0-beta.1/GateLink-"+flavor+"-arm64-v1.0.0-beta.1.apk";}
   if(local)return "/preview-downloads/"+app.name+"/"+suffix[platform];
   return "https://github.com/piyushjaiswal94/GloriaIesu-"+app.name+"/releases/download/v"+version+"/"+app.name+"-"+version+"-"+suffix[platform];
 }
@@ -30,7 +31,7 @@ for(const app of apps){
   const label=document.createElement("label");label.textContent="Platform";
   const select=document.createElement("select");select.setAttribute("aria-label",app.name+" platform");
   app.platforms.forEach(p=>select.add(option(p)));label.append(select);
-  const link=document.createElement("a");link.className=app.pending?"textLink":"btn primary";link.style.marginTop="12px";link.textContent=app.pending?"Release details":"Download beta";
+  const link=document.createElement("a");link.className=app.pending?"textLink":"btn primary";link.style.marginTop="12px";if(app.direct)link.dataset.direct="true";link.textContent=app.pending?"Release details":"Download beta";
   const change=()=>{link.href=app.pending?"#gatelink-details":download(app,select.value);};select.onchange=change;change();
   const feedback=document.createElement("a");feedback.className="textLink";feedback.href="#feedback";feedback.textContent="Give build feedback";
   feedback.onclick=e=>{e.preventDefault();feedbackFor(app,select.value);};
@@ -59,7 +60,7 @@ $("feedbackForm").onsubmit=e=>{
 
 // Cloudflare Pages mirrors large desktop archives in static parts.
 if (location.hostname.endsWith(".pages.dev")) {
-  for (const link of document.querySelectorAll(".card .btn")) {
+  for (const link of document.querySelectorAll(".card .btn:not([data-direct])")) {
     const card=link.closest(".card");
     const app=card.querySelector("h3").textContent;
     const select=card.querySelector("select");

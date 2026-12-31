@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parent
 out=root/'cloudflare-dist'
 if out.exists(): shutil.rmtree(out)
 out.mkdir()
-for name in ('index.html','style.css','app.js','assets'):
+for name in ('index.html','style.css','app.js','analytics.js','assets'):
     src=root/name
     if src.is_dir(): shutil.copytree(src,out/name)
     else: shutil.copy2(src,out/name)
