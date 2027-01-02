@@ -15,7 +15,9 @@ function download(app,platform){
   if(local)return "/preview-downloads/"+app.name+"/"+suffix[platform];
   return "https://github.com/piyushjaiswal94/GloriaIesu-"+app.name+"/releases/download/v"+version+"/"+app.name+"-"+version+"-"+suffix[platform];
 }
+function clearFeedbackStatus(){ $("feedbackStatus").replaceChildren(); }
 function feedbackFor(app,platform){
+  clearFeedbackStatus();
   $("feedbackApp").value=app.name; updatePlatforms(platform);
   $("feedbackVersion").value=app.version||version;
   $("feedback").scrollIntoView({behavior:"smooth"});
@@ -41,12 +43,15 @@ for(const app of apps){
 }
 apps.forEach(a=>$("feedbackApp").add(option(a.name)));
 function updatePlatforms(preferred){
+  clearFeedbackStatus();
   const app=apps.find(a=>a.name===$("feedbackApp").value)||apps[0];
   $("feedbackVersion").value=app.version||version;
   $("feedbackPlatform").replaceChildren(...app.platforms.map(option));
   if(preferred&&app.platforms.includes(preferred))$("feedbackPlatform").value=preferred;
 }
 $("feedbackApp").onchange=()=>updatePlatforms();updatePlatforms();
+$("feedbackForm").addEventListener("input",clearFeedbackStatus);
+$("feedbackForm").addEventListener("change",clearFeedbackStatus);
 $("feedbackForm").onsubmit=e=>{
   e.preventDefault();
   const app=$("feedbackApp").value,platform=$("feedbackPlatform").value,v=$("feedbackVersion").value.trim(),detail=$("feedbackText").value.trim();
